@@ -1,0 +1,34 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Aurora Agentic RAG POC - Lambda deployment
+
+Globals:
+  Function:
+    Timeout: 30
+    Runtime: python3.12
+    MemorySize: 1024
+
+Resources:
+  AgenticRagFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: aurora-agentic-rag-poc
+      Handler: app.lambda_handler.handler
+      CodeUri: ../
+      Architectures:
+        - x86_64
+      Environment:
+        Variables:
+          MODEL_NAME: gpt-4o-mini
+          TOP_K: "4"
+      Events:
+        AskApi:
+          Type: Api
+          Properties:
+            Path: /ask
+            Method: post
+
+Outputs:
+  ApiEndpoint:
+    Description: API endpoint for the Lambda function
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/ask"
